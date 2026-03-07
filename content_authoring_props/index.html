@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Content authoring - props - 人车模拟</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Content authoring - props";
+        var mkdocs_page_input_path = "content_authoring_props.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> 人车模拟
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">首页</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">人车模拟</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Content authoring - props</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/OpenHUTB/doc/edit/master/docs/content_authoring_props.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="content-authoring-props">Content authoring - props</h1>
+<p>Creating a custom prop in CARLA is quick and straightforward. Follow these steps to import and use a custom asset as a prop inside a CARLA simulation.</p>
+<ul>
+<li><strong><a href="#download-or-model-an-asset">Download or model an asset</a></strong> </li>
+<li><strong><a href="#import-the-asset-into-the-unreal-editor">Import the asset</a></strong> </li>
+<li><strong><a href="#add-the-new-prop-to-the-json-configuration-file">Add the new prop to the JSON configuration</a></strong> </li>
+<li><strong><a href="#use-the-new-prop-in-the-simulation">Use the new prop in simulation</a></strong></li>
+<li><strong><a href="#make-a-carla-package-with-new-props">Make a CARLA package with new props</a></strong> </li>
+<li><strong><a href="#use-static-mesh-as-a-prop-through-the-api">Use a static mesh as a prop</a></strong> </li>
+</ul>
+<hr />
+<h2 id="download-or-model-an-asset">Download or model an asset</h2>
+<p>You may find ready-made 3D assets on sites such as <a href="https://www.turbosquid.com/">TurboSquid</a> or <a href="https://sketchfab.com/">Sketchfab</a> that suite your usecase (<strong>make sure to check that the license suits your intended use</strong>). Alternatively, if you are adept at 3D modelling, you may choose to model the object in a 3D modelling application such as Blender or Maya.</p>
+<p><img alt="police_barrier" src="../img/content_tutorials/police_barrier_model.png" /></p>
+<p>For this example, we <a href="https://skfb.ly/ozJB6">download an asset</a> from Sketchfab that has a creative commons license. First, import the asset into Blender to inspect it to ensure it suits our intended use. For this asset, a couple of modifications were required to prepare it for use in CARLA:</p>
+<ul>
+<li><strong>Rescaling</strong>: The asset was unrealistically large (5m tall), scaling down to 1m tall was required to suit our intended use in CARLA. Check the dimensions carefully in Blender before exporting.</li>
+<li><strong>Origin of geometry</strong>: The origin of geometry for this asset was above the ground plane. This was moved to the scene origin since this will serve as our anchor point for the prop inside the CARLA simulation.</li>
+</ul>
+<p>If the model is not already in FBX format or needed modification, export it as FBX from Blender or your preferred 3D application.</p>
+<hr />
+<h2 id="import-the-asset-into-the-unreal-editor">Import the asset into the Unreal Editor</h2>
+<p>Now that we have an asset in FBX format, we can import it into the CARLA content library. Launch the CARLA Unreal Engine editor by running <code>make launch</code> in the root directory of the CARLA source code repository. Once the editor is open, navigate to an appropriate place in the content directories (<code>Content/Carla/Static/Static</code> in this example). Drag the FBX file into the content browser, import with the default options. Once the import is complete we can see our new prop as a static mesh in the content folder:</p>
+<p><img alt="police_barrier" src="../img/content_tutorials/police_barrier_imported.png" /></p>
+<hr />
+<h2 id="add-the-new-prop-to-the-json-configuration-file">Add the new prop to the JSON configuration file</h2>
+<p>To register the asset as a prop and use it through the CARLA API, we need to include it in the configuration file <code>Default.Package.json</code> in the <code>Unreal/CarlaUE4/Content/Carla/Config</code> directory, inside the root folder of the CARLA source code repository. Add a new entry in this file matching the format of the existing entries, locating the static mesh file that you imported (you can double check the path by hovering over the imported asset in the content browser):</p>
+<pre class="highlight"><code class="language-json">{
+    "props": [
+        {
+            "name": "ATM",
+            "path": "/Game/Carla/Static/Static/SM_Atm.SM_Atm",
+            "size": "Medium"
+        },
+
+        ...,
+
+        {
+            "name": "PoliceBarrier",
+            "path": "/Game/Carla/Static/Static/Police_barrier.Police_barrier",
+            "size": "Medium"
+        }
+    ]
+}</code></pre>
+<hr />
+<h1 id="use-the-new-prop-in-the-simulation">Use the new prop in the simulation</h1>
+<p>Start the CARLA simulation Unreal Engine editor with the play command. Once it is running, open a Python script or notebook. The new prop will be assigned the ID <code>static.prop.policebarrier</code> (i.e. <code>static.prop.&lt;name_lower_case&gt;</code>).</p>
+<p>Filter for the name you entered in the name field in <code>Default.Package.json</code> in lower case and you will find a new blueprint ID for your new prop:</p>
+<pre class="highlight"><code class="language-py">import carla
+
+client = carla.Client()
+world  = client.get_world()
+bp_lib = world.get_blueprint_library()
+
+for bp in bp_lib.filter('*policebarrier*'):
+    print(bp.id)</code></pre>
+<p>This should return:</p>
+<pre class="highlight"><code class="language-sh">&gt;&gt;&gt; static.prop.policebarrier</code></pre>
+<p>Now you can place your new prop in the simulation in the same way as native CARLA props:</p>
+<pre class="highlight"><code class="language-py">barrier_bp = bp_lib.find('static.prop.policebarrier')
+
+for spawn_loc in spawn_locations:
+    world.spawn_actor(barrier_bp, spawn_loc)
+</code></pre>
+<p><img alt="police_barrier_in_sim" src="../img/content_tutorials/police_barriers_sim.png" /></p>
+<hr />
+<h2 id="make-a-carla-package-with-new-props">Make a CARLA package with new props</h2>
+<p>Once you have imported one or more props into CARLA using the previous steps, ensure you have saved everything in the Unreal Editor interface.You can then export a new CARLA package containing the new props using the following command:</p>
+<pre class="highlight"><code class="language-sh">make package #ARGS="--python-version=3.X" - for a specific Python version</code></pre>
+<p>When the export process is finished, the exported map package will be saved as a compressed archive:</p>
+<ul>
+<li><strong>Linux</strong>: <code>.tar.gz</code> archive in the <code>${CARLA_ROOT}/Dist</code> directory</li>
+<li><strong>Windows</strong>: <code>.zip</code> archive in the <code>${CARLA_ROOT}/Build/UE4Carla</code> directory</li>
+</ul>
+<hr />
+<h2 id="use-static-mesh-as-a-prop-through-the-api">Use static mesh as a prop through the API</h2>
+<p>Static meshes already included in the CARLA content library can be nominated for use as props through the Python API using the <code>static.prop.mesh</code> blueprint. Locate the desired mesh in the CARLA content browser and take note of its path. For this example we will choose the Dodge Charger model from the <code>/Game/Carla/Static/Car/4Wheeled/ParkedVehicles</code> directory. </p>
+<p><img alt="parked_charger_in_content" src="../img/content_tutorials/charger_static_mesh.png" /></p>
+<p>We can use the following code to place the vehicle in the map as a prop:</p>
+<pre class="highlight"><code class="language-py"># Set the path for the chosen static mesh
+mesh_path = '/Game/Carla/Static/Car/4Wheeled/ParkedVehicles/Charger/SM_ChargerParked.SM_ChargerParked'
+spawn_point = carla.Transform(carla.Location(x=52.7, y=127.7, z=0), carla.Rotation())
+
+# Use the static.prop.mesh bp and set the mesh_path attribute
+parked_vehicle_bp = bp_lib.find('static.prop.mesh')
+parked_vehicle_bp.set_attribute('mesh_path', mesh_path)
+
+parked_vehicle = world.spawn_actor(mesh_bp, spawn_point)</code></pre>
+<p><img alt="parked_charger_in_sim" src="../img/content_tutorials/charger_in_sim.png" /></p>
+<p>This method works both with the built-from-source version of CARLA and also a package version of CARLA, as long as the package contains the nominated static mesh in the correct location. </p>
+              
+            </div>
+          </div><footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+      <p>OpenHUTB 版权所有 &copy; 2025</p>
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/OpenHUTB/doc" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+      <script src="https://cdn.rawgit.com/knsv/mermaid/6.0.0/dist/mermaid.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.2.7/raphael.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore-min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/js-sequence-diagrams/1.0.6/sequence-diagram-min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/flowchart/1.6.5/flowchart.min.js"></script>
+      <script src="../js/umlconvert.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
